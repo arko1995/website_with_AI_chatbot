@@ -85,9 +85,9 @@ export default function AdminPage() {
   }
 
   async function handleCoverUpload(event, index) {
-    const file = event.target.file?.[0];
+    const file = event.target.files?.[0];
     if (!file) return;
-
+    event.target.value = "";
     const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
 
     if (!allowedTypes.includes(file.type)) {
