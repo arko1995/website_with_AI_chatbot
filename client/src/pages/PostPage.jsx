@@ -10,12 +10,27 @@ export default function PostPage() {
   const { slug } = useParams();
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
+
   useEffect(() => {
+    let cancelled = false;
+
+    setData(null);
+    setError("");
+
     api
       .post(slug)
-      .then(setData)
-      .catch((e) => setError(e.message));
+      .then((result) => {
+        if (cancelled) {
+          setData(result);
+        }
+      })
+      .catch((error) => {
+        if (!cancelled) setError(error.message);
+      });
+
+    return () => (cancelled = true);
   }, [slug]);
+
   if (error) return <Loading label={error} />;
   if (!data) return <Loading />;
   const { post, settings } = data;
