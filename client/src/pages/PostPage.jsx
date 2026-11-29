@@ -20,7 +20,7 @@ export default function PostPage() {
     api
       .post(slug)
       .then((result) => {
-        if (cancelled) {
+        if (!cancelled) {
           setData(result);
         }
       })
