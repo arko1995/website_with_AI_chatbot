@@ -218,7 +218,7 @@ app.post(
   async (req, res, next) => {
     try {
       if (!req.file) {
-        return res.status(500).json({
+        return res.status(400).json({
           error: "Please Select an image",
         });
       }
