@@ -110,7 +110,7 @@ export default function AdminPage() {
 
       setContent((current) => {
         if (!current) {
-          return content;
+          return current;
         }
 
         const next = structuredClone(current);
