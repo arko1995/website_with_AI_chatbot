@@ -52,7 +52,7 @@ export const api = {
     }),
   adminLeads: () => request("/api/admin/leads"),
   uploadBlogCover: (file) => {
-    const formData = new formData();
+    const formData = new FormData();
     formData.append("image", file);
 
     return request("/api/admin/upload/blog-cover", {
