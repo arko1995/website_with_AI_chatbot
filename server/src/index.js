@@ -223,7 +223,10 @@ app.post(
         });
       }
 
-      const image = await uploadToCloudinary(req.file.buffer);
+      const image = await uploadToCloudinary(
+        req.file.buffer,
+        req.file.mimetype,
+      );
 
       return res.status(201).json({
         success: true,
