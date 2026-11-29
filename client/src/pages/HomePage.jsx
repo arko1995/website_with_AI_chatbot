@@ -65,9 +65,19 @@ export default function HomePage() {
           {posts.slice(0, 3).map((post) => (
             <Link
               className="post-card"
-              to={`/insights/${post.slug}`}
+              to={`/insights/${encodeURIComponent(post.slug)}`}
               key={post.slug}
             >
+              {post.coverImage?.url && (
+                <div className="post-card-cover">
+                  <img
+                    src={post.coverImage.url}
+                    alt={post.title}
+                    loading="lazy"
+                  />
+                </div>
+              )}
+
               <span className="post-category">{post.category}</span>
               <h3>{post.title}</h3>
               <p>{post.excerpt}</p>
