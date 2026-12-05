@@ -11,15 +11,6 @@ async function readFileContent() {
   return JSON.parse(await fs.readFile(DATA_FILE, "utf8"));
 }
 
-async function writeFileContent(content) {
-  await fs.writeFile(
-    DATA_FILE,
-    `${JSON.stringify(content, null, 2)}\n`,
-    "utf8",
-  );
-  return content;
-}
-
 function injectRuntimeSettings(content) {
   return {
     ...content,
@@ -32,34 +23,46 @@ function injectRuntimeSettings(content) {
 }
 
 export async function getContent() {
-  if (!databaseConnected())
-    return injectRuntimeSettings(await readFileContent());
+  const staticContent = await readFileContent();
+
+  if (!databaseConnected()) {
+    return injectRuntimeSettings(staticContent);
+  }
 
   let doc = await SiteContent.findById("primary").lean();
+
   if (!doc) {
-    const seed = await readFileContent();
-    doc = await SiteContent.create({ _id: "primary", ...seed });
+    doc = await SiteContent.create({
+      _id: "primary",
+      ...staticContent,
+    });
+
     doc = doc.toObject();
   }
-  const { _id, updatedAt, ...content } = doc;
-  return injectRuntimeSettings(content);
+
+  return injectRuntimeSettings({
+    ...staticContent,
+    posts: doc.posts ?? staticContent.posts,
+  });
 }
 
 export async function saveContent(content) {
-  const clean = {
-    settings: content.settings,
-    services: content.services,
-    projects: content.projects,
-    posts: content.posts,
-    process: content.process,
-  };
-
-  if (!databaseConnected()) return writeFileContent(clean);
+  if (!databaseConnected()) {
+    throw new Error("Saving blog posts requires MongoDB.");
+  }
 
   await SiteContent.findByIdAndUpdate(
     "primary",
-    { ...clean, updatedAt: new Date() },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    {
+      $set: {
+        posts: content.posts,
+        updatedAt: new Date(),
+      },
+    },
+    {
+      new: true,
+    },
   );
-  return clean;
+
+  return getContent();
 }
